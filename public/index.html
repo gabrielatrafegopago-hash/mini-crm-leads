@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM de leads</title>
+<meta name="claude:search" content="Mini CRM de leads ligado a uma planilha do Google Sheets: lista de leads com funil por etapa, busca, filtros e ficha de atendimento para registrar tentativas de contato, proposta, fechamento e valor. Um só sistema com perfis de campos por cliente. Parecido com um pipeline de vendas simples ou um quadro de leads.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#141210,#f4efec);--mute:light-dark(#6b6460,#a59d98);--line:light-dark(#e7e2df,#2c2421);--soft:light-dark(#f6f3f1,#1d1613);--acc:#ff4a1c;--acc2:light-dark(#c2300c,#ff7a55);--ok:light-dark(#11795a,#4fd1a5);--bad:light-dark(#8a8380,#7d7470)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 16px;background:var(--soft);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:#fff}
+.ghost{background:transparent;border:1px solid var(--line)}
+a{color:var(--acc2)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--ink);color:var(--bg)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:14px}
+header h1{font-size:clamp(28px,5vw,44px)}
+header small{display:block;color:light-dark(#bdb5b0,#6b6460);font-size:14px}
+header .act{display:flex;gap:8px;flex-wrap:wrap}
+header .ghost{border-color:light-dark(#3a3330,#d8d0cb);color:inherit}
+.demo{background:var(--acc);color:#fff;font-size:14px;padding:8px 0}
+.demo .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.demo select{background:#fff;color:#141210;border:0;border-radius:6px;min-height:36px;padding:0 8px;font-size:16px}
+.funil{background:var(--acc);color:#fff}
+.funil .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:2px;padding-block:18px}
+.etp{background:transparent;color:#fff;text-align:left;padding:10px 12px;border-radius:8px;min-height:auto;display:flex;flex-direction:column;gap:2px;font-weight:500}
+.etp .num{font-size:clamp(34px,5vw,52px)}
+.etp .bar{height:6px;background:rgba(255,255,255,.3);border-radius:3px;margin-top:6px;overflow:hidden}
+.etp .bar i{display:block;height:100%;background:#fff}
+.etp[aria-pressed=true]{background:rgba(0,0,0,.22)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;padding-block:20px;border-bottom:1px solid var(--line)}
+.kpis div{display:flex;flex-direction:column}
+.kpis .num{font-size:34px;color:var(--ink)}
+.kpis span{color:var(--mute);font-size:14px}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;padding-block:16px;align-items:center}
+.filtros input,.filtros select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}
+.filtros input{flex:1 1 240px}
+.filtros .cnt{color:var(--mute);font-size:14px;margin-left:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--ink)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft)}
+td b{display:block;font-weight:600}
+td .sub{color:var(--mute);font-size:13px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.chip.novo{background:var(--acc);color:#fff}
+.chip.ganho{background:var(--ok);color:var(--bg)}
+.chip.perd{color:var(--bad);text-decoration:line-through}
+.mini{min-height:36px;padding:0 10px;font-size:14px}
+.wa{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;background:#0e7a5f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;margin-top:6px;white-space:nowrap}
+.wa:hover{background:#0b6650}.wa svg{width:16px;height:16px;fill:currentColor;flex:none}
+td .dono{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
+.semdono{color:var(--acc2);font-weight:600}
+.cfgbtn{margin-top:8px}
+.vazio{padding:48px 0;text-align:center;color:var(--mute)}
+.painel{position:fixed;inset:0;display:none;background:rgba(0,0,0,.45);z-index:10}
+.painel.on{display:block}
+.painel>section{position:absolute;right:0;top:0;bottom:0;width:min(560px,100%);background:var(--bg);display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.25)}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;border-bottom:1px solid var(--line)}
+.ph h2{font-size:30px}
+.pb{flex:1;overflow:auto;padding:16px}
+.pf{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.rapido{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+fieldset{border:0;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+legend{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:20px;padding:0;margin-bottom:8px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+label.w{grid-column:1/-1}
+label input,label select,label textarea{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;font-size:16px;color:var(--ink)}
+label textarea{min-height:90px;resize:vertical}
+label.falta{opacity:.5}
+label.falta::after{content:"coluna não existe na planilha";font-size:12px}
+.eu{font-size:14px;color:light-dark(#bdb5b0,#6b6460);align-self:center}
+.login{position:fixed;inset:0;z-index:15;background:var(--ink);display:grid;place-items:center;padding:16px}
+.login[hidden]{display:none}
+.login section{background:var(--bg);color:var(--ink);border-radius:12px;padding:28px;width:min(420px,100%);display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.login h2{font-size:36px}
+#lgErro{color:var(--acc2);margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;z-index:20;display:none;max-width:90vw}
+.toast.on{display:block}
+.cfg td,.cfg th{font-size:14px}
+.cfg .no{color:var(--acc2);font-weight:600}
+code{background:var(--soft);padding:2px 6px;border-radius:4px;font-size:14px;overflow-wrap:anywhere}
+.nota{font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}fieldset{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.etp .bar i{transition:width .3s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1 id="cli">Mini CRM</h1><small id="sync">Carregando leads…</small></div>
+  <div class="act">
+    <span class="eu" id="eu" hidden></span>
+    <button class="ghost" id="bSair" hidden>Sair</button>
+    <button class="ghost" id="bCfg">Configuração</button>
+    <button class="ghost" id="bAtu">Atualizar</button>
+    <button class="pri" id="bNovo">Novo lead</button>
+  </div>
+</div></header>
+<div class="demo" id="demo" hidden><div class="wrap">
+  <span>Prévia com dados de exemplo — nada é gravado. Perfil:</span>
+  <select id="dPerfil" aria-label="Perfil de campos"></select>
+</div></div>
+<div class="funil"><div class="wrap" id="funil"></div></div>
+<main class="wrap">
+  <div class="kpis" id="kpis"></div>
+  <div class="filtros">
+    <input id="q" type="search" placeholder="Buscar nome, telefone, e-mail, cidade…" aria-label="Buscar">
+    <select id="per" aria-label="Período">
+      <option value="all">Todo o período</option><option value="7">Últimos 7 dias</option>
+      <option value="30">Últimos 30 dias</option><option value="mes">Este mês</option>
+    </select>
+    <select id="vend" aria-label="Responsável" hidden></select>
+    <span class="cnt" id="cnt"></span>
+  </div>
+  <table class="stack" id="tab"><thead><tr><th>Lead</th><th>Cidade</th><th>Anúncio</th><th>Entrada</th><th>Etapa</th><th>Tentativas</th></tr></thead><tbody id="lista"></tbody></table>
+  <div class="vazio" id="vazio" hidden>Nenhum lead nesse filtro.</div>
+</main>
+
+<div class="painel" id="pLead"><section role="dialog" aria-modal="true" aria-labelledby="tLead">
+  <div class="ph"><h2 id="tLead">Lead</h2><button class="ghost" data-fecha>Fechar</button></div>
+  <form class="pb" id="form"></form>
+  <div class="pf"><button class="ghost" data-fecha>Cancelar</button><button class="pri" id="bSalvar">Salvar na planilha</button></div>
+</section></div>
+
+<div class="painel" id="pCfg"><section role="dialog" aria-modal="true" aria-labelledby="tCfg">
+  <div class="ph"><h2 id="tCfg">Configuração</h2><button class="ghost" data-fecha>Fechar</button></div>
+  <div class="pb" id="cfg"></div>
+</section></div>
+
+<div class="login" id="pLogin" hidden><section role="dialog" aria-modal="true" aria-labelledby="tLogin">
+  <h2 id="tLogin">Entrar no CRM</h2>
+  <p id="lgTxt">Use a conta Google liberada para este CRM.</p>
+  <div id="gbtn"></div>
+  <p class="nota" id="lgErro" role="alert"></p>
+</section></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// Modo: 'api' (publicado na Vercel) ou prévia com dados de exemplo (sem servidor)
+let LIVE = false, GCID = '';
+async function chamar(rota, corpo) {
+  const op = corpo === undefined ? {credentials: 'same-origin'}
+    : {method: 'POST', credentials: 'same-origin', headers: {'content-type': 'application/json'}, body: JSON.stringify(corpo)};
+  const r = await fetch('/api/' + rota, op);
+  let j = null;
+  try { j = await r.json(); } catch (_) { throw new Error('O servidor não respondeu. Tente de novo.'); }
+  if (r.status === 401) { mostrarLogin(); throw new Error(j.erro || 'Faça login para continuar.'); }
+  if (!r.ok || !j.ok) throw new Error(j.erro || 'Erro no servidor.');
+  return j;
+}
+const SN = ['SIM', 'NÃO'];
+const UF = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+const ORIG = ['Meta Ads', 'Google Ads', 'Instagram orgânico', 'WhatsApp', 'Site', 'Indicação', 'Outro'];
+
+// Campo único do sistema → títulos aceitos na planilha (a = aliases)
+const F = [
+  {k:'data',l:'Data de cadastro',t:'date',g:'Lead',a:['DATA DE CADASTRO','DATA00','DATA','DATA CADASTRO']},
+  {k:'nome',l:'Nome',t:'text',g:'Lead',a:['NOME','NOME COMPLETO']},
+  {k:'tel',l:'Telefone',t:'tel',g:'Lead',a:['TELEFONE','WHATSAPP','CELULAR']},
+  {k:'email',l:'E-mail',t:'email',g:'Lead',a:['EMAIL','E-MAIL']},
+  {k:'cidade',l:'Cidade',t:'text',g:'Lead',a:['CIDADE']},
+  {k:'uf',l:'Estado',t:'select',o:UF,g:'Lead',a:['ESTADO','UF']},
+  {k:'empresa',l:'Empresa',t:'text',g:'Empresa',a:['EMPRESA']},
+  {k:'cnpj',l:'CNPJ',t:'text',g:'Empresa',a:['CNPJ']},
+  {k:'seg',l:'Segmento da empresa',t:'text',g:'Empresa',a:['SEGMENTO DA EMPRESA','QUAL O SEGMENTO?','SEGMENTO']},
+  {k:'datadora',l:'Já possui datadora?',t:'select',o:SN,g:'Empresa',a:['JÁ POSSUI DATADORA?','POSSUI DATADORA']},
+  {k:'anuncio',l:'Anúncio / máquina',t:'text',g:'Origem',a:['ANÚNCIO','ANÚNCIO/ MÁQUINA','ANUNCIO MAQUINA','MÁQUINA']},
+  {k:'origem',l:'Origem',t:'select',o:ORIG,g:'Origem',a:['ORIGEM']},
+  {k:'idcrm',l:'ID CRM',t:'text',g:'Origem',a:['ID CRM']},
+  {k:'idop',l:'ID da oportunidade',t:'text',g:'Origem',a:['ID DA OPORTUNIDADE','ID OPORTUNIDADE']},
+  {k:'vend',l:'Responsável',t:'pessoa',g:'Atendimento',a:['RESPONSÁVEL','VENDEDOR RESPONSAVEL','VENDEDOR RESPONSÁVEL','RESPONSAVEL PELO LEAD','VENDEDOR']},
+  {k:'resp',l:'Respondeu ou atendeu?',t:'select',o:SN,g:'Atendimento',a:['LEAD RESPONDEU?','RESPONDEU ou ATENDEU?','RESPONDEU']},
+  {k:'tent',l:'Tentativas de contato',t:'contador',g:'Atendimento',a:['TENTATIIVAS DE CONTATO','TENTATIVAS DE CONTATO','TENTATIVAS']},
+  {k:'qualif',l:'Qualificado? (interesse real)',t:'select',o:SN,g:'Atendimento',a:['QUALIFICADO? (o lead tem interesse real?)','QUALIFICADO']},
+  {k:'obs',l:'Observação / motivo de descarte',t:'textarea',g:'Atendimento',a:['OBSERVAÇÃO/ MOTIVO DE DESCARTE','OBSERVAÇÃO/ MOTIVO DE DESCATE','OBSERVAÇÃO','MOTIVO DE DESCARTE']},
+  {k:'prop',l:'Proposta enviada?',t:'select',o:SN,g:'Venda',a:['PROPOSTA ENVIADA?']},
+  {k:'vprop',l:'Valor da proposta',t:'money',g:'Venda',a:['VALOR PROPOSTA','VALOR DA PROPOSTA']},
+  {k:'dprop',l:'Data da proposta',t:'date',g:'Venda',a:['DATA PROPOSTA','DATA DA PROPOSTA']},
+  {k:'neg',l:'Negociação',t:'select',o:['Em negociação','Aguardando retorno','Parada','Encerrada'],g:'Venda',a:['NEGOCIAÇÂO','NEGOCIAÇÃO']},
+  {k:'fechou',l:'Fechou?',t:'select',o:SN,g:'Venda',a:['FECHOU','FECHOU?']},
+  {k:'dfech',l:'Data de fechamento',t:'date',g:'Venda',a:['DATA FECHAMENTO','DATA DE FECHAMENTO']},
+  {k:'valor',l:'Valor fechado',t:'money',g:'Venda',a:['VALOR','VALOR FECHADO','VALOR VENDA']}
+];
+const FK = Object.fromEntries(F.map(f => [f.k, f]));
+const PERFIS = {
+  EBAC: {n:'EBAC', f:'data nome tel email cidade anuncio origem vend resp tent obs prop fechou dfech valor'},
+  TESLA: {n:'Tesla', f:'data nome tel email cidade uf anuncio datadora seg cnpj empresa idcrm idop vend resp tent obs qualif prop vprop dprop neg fechou dfech valor'},
+  MARKECODE: {n:'Markecode', f:'data nome tel email cidade uf empresa seg anuncio origem vend obs resp tent prop fechou dfech valor'},
+  COMPLETO: {n:'Completo (todos os campos)', f:F.map(f => f.k).join(' ')}
+};
+const ETAPAS = [
+  {k:'novo',l:'Novo'},{k:'tent',l:'Tentando contato'},{k:'atend',l:'Respondeu'},
+  {k:'qual',l:'Qualificado'},{k:'prop',l:'Proposta'},{k:'ganho',l:'Fechou'},{k:'perd',l:'Perdido'}
+];
+
+const S = {usuario:null, cliente:'', perfil:'EBAC', headers:[], listas:[], rows:[], map:{}, extras:[], meta:null, responsaveis:[], descarte:[], etapa:'', edit:null};
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+// aceita o jeito que a equipe escreve: "SIM ", "sim", "SIIM", "SM", "SIM (ANA)", "Não", "NAO", "ÑÃO"
+const sim = v => { const n = norm(v); return /^(SIM|SIIM|SM|S|TRUE|YES|1)$/.test(n) || /^SIM[A-Z]/.test(n); };
+const nao = v => { const n = norm(v); return /^(NAO|N|FALSE|NO|0)$/.test(n) || /^NAO[A-Z]/.test(n); };
+// "2/EMAIL" → 2; "EMAIL" conta como tentativa feita
+const tentN = v => { const m = String(v || '').match(/\d+/); return m ? +m[0] : 0; };
+const tentou = v => tentN(v) > 0 || /[A-Za-z]/.test(String(v || ''));
+const DESCARTE_PADRAO = ['ENGANO','ENAGANO','TEL INVALIDO','TEL IVALIDO','TEL INVALDO','TELEFONE INVALIDO','ERRO TEL','TEL ERRO','EMAIL INVALIDO','EMAIL ERRADO','CONTATO ERRADO','SEM INTERESSE','SEM INTERRESE','NAO QUER NADA','SO CURIOSIDADE','CURIOSIDADE','CLICOU ERRADO','NAO TEMOS','NAO TRABALHAMOS','NAO FORNECEMOS','CRIANCA','NUMERO NAO EXISTE','NAO EXISTE','BLOQUEOU'];
+const campos = () => PERFIS[S.perfil] ? PERFIS[S.perfil].f.split(' ') : PERFIS.COMPLETO.f.split(' ');
+
+// datas: planilha mostra dd/mm/aaaa; inputs usam aaaa-mm-dd
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+function paraIso(v, ano) {
+  v = String(v || '').trim();
+  let m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + pad(m[2]) + '-' + pad(m[1]); }
+  m = v.match(/^(\d{1,2})\/(\d{1,2})$/);                       // "06/08" sem ano
+  if (m) return (ano || new Date().getFullYear()) + '-' + pad(m[2]) + '-' + pad(m[1]);
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)) {              // ISO com hora e fuso: converte para o dia local
+    const d = new Date(v);
+    if (!isNaN(d)) return iso(d);
+  }
+  m = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? m[0] : '';
+}
+const isoBr = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
+function num(v) {
+  v = String(v ?? '').replace(/[^\d,.-]/g, '');
+  if (!v) return '';
+  if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, '');   // "3.740" = três mil
+  const n = Number(v);
+  return isNaN(n) ? '' : n;
+}
+const brl = n => n === '' ? '' : Number(n).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+
+function mapear() {
+  const H = S.headers.map(norm), usados = new Set();
+  S.map = {};
+  F.forEach(f => {
+    const al = f.a.map(norm);
+    const i = H.findIndex((h, j) => !usados.has(j) && al.includes(h));
+    if (i >= 0) { S.map[f.k] = i; usados.add(i); }
+  });
+  S.extras = S.headers.map((h, i) => i).filter(i => !usados.has(i) && S.headers[i].trim());
+}
+const telVer = t => String(t || '').replace(/^p:\s*/i, '');
+function waLink(r) {
+  const tel = String(get(r, 'tel')).replace(/\D/g, '');
+  if (tel.length < 10) return '';
+  return 'https://wa.me/' + (tel.length <= 11 ? '55' + tel : tel);
+}
+const WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>';
+function pessoas() {
+  const i = S.map.vend;
+  const base = (i != null && S.listas[i]) || S.responsaveis;
+  return [...new Set([...base, S.usuario?.nome, ...S.rows.map(r => get(r, 'vend'))].filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+const get = (r, k) => S.map[k] == null ? '' : (r.v[S.map[k]] ?? '');
+const opcoes = f => {
+  const lista = (S.map[f.k] != null && S.listas[S.map[f.k]]) || f.o || [];
+  if (f.k !== 'origem' || S.map.origem == null) return lista;
+  return [...new Set([...S.rows.map(r => String(get(r, 'origem')).trim()).filter(Boolean), ...lista])];
+};
+
+function descartado(obs) {
+  const o = ' ' + norm(String(obs || '').replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/\s+/g, ' ')) + ' ';
+  if (o.trim() === '') return false;
+  return (S.descarte.length ? S.descarte : DESCARTE_PADRAO).some(p => o.includes(norm(p)));
+}
+function etapa(r) {
+  if (sim(get(r, 'fechou'))) return 'ganho';
+  if (nao(get(r, 'fechou')) || norm(get(r, 'neg')) === 'ENCERRADA') return 'perd';
+  if (sim(get(r, 'prop'))) return 'prop';
+  if (sim(get(r, 'qualif'))) return 'qual';
+  if (nao(get(r, 'qualif')) && get(r, 'obs')) return 'perd';
+  if (descartado(get(r, 'obs'))) return 'perd';
+  if (sim(get(r, 'resp'))) return 'atend';
+  if (tentou(get(r, 'tent')) || nao(get(r, 'resp'))) return 'tent';
+  return 'novo';
+}
+
+function filtrados(ignoraEtapa) {
+  const q = norm($('q').value), per = $('per').value, vd = $('vend').value;
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  let desde = '';
+  if (per === '7' || per === '30') { const d = new Date(hoje); d.setDate(d.getDate() - (+per - 1)); desde = iso(d); }
+  if (per === 'mes') desde = iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+  return S.rows.filter(r => {
+    if (q && !norm(r.v.join(' ')).includes(q)) return false;
+    if (desde && paraIso(get(r, 'data')) < desde) return false;
+    if (vd && (vd === '-' ? get(r, 'vend') : get(r, 'vend') !== vd)) return false;
+    if (!ignoraEtapa && S.etapa && etapa(r) !== S.etapa) return false;
+    return true;
+  }).sort((a, b) => (paraIso(get(b, 'data')) || '').localeCompare(paraIso(get(a, 'data')) || '') || b.row - a.row);
+}
+
+function render() {
+  $('cli').textContent = S.cliente || 'Mini CRM';
+  const base = filtrados(true), cont = {};
+  base.forEach(r => { const e = etapa(r); cont[e] = (cont[e] || 0) + 1; });
+  const max = Math.max(1, ...Object.values(cont));
+  $('funil').innerHTML = ETAPAS.filter(e => e.k !== 'qual' || S.map.qualif != null).map(e => `<button class="etp" data-e="${e.k}" aria-pressed="${S.etapa === e.k}">
+    <span class="num">${cont[e.k] || 0}</span><span>${e.l}</span><span class="bar"><i style="width:${(cont[e.k] || 0) / max * 100}%"></i></span></button>`).join('');
+
+  const tem = k => campos().includes(k) && S.map[k] != null;
+  const n = base.length, pct = x => n ? Math.round(x / n * 100) + '%' : '—';
+  const respond = base.filter(r => sim(get(r, 'resp'))).length;
+  const ganhos = base.filter(r => sim(get(r, 'fechou')));
+  const soma = ganhos.reduce((s, r) => s + (num(get(r, 'valor')) || 0), 0);
+  const k = [
+    ['Leads no período', n],
+    tem('resp') && ['Responderam', respond, pct(respond)],
+    tem('qualif') && ['Qualificados', base.filter(r => sim(get(r, 'qualif'))).length],
+    tem('prop') && ['Propostas enviadas', base.filter(r => sim(get(r, 'prop'))).length],
+    tem('fechou') && ['Vendas fechadas', ganhos.length, pct(ganhos.length)],
+    tem('valor') && ['Valor fechado', brl(soma)]
+  ].filter(Boolean);
+  $('kpis').innerHTML = k.map(([l, v, p]) => `<div><span class="num">${esc(v)}</span><span>${esc(l)}${p ? ' · ' + esc(p) : ''}</span></div>`).join('');
+
+  const lista = filtrados();
+  $('cnt').textContent = lista.length + ' de ' + S.rows.length + ' leads';
+  $('vazio').hidden = lista.length > 0;
+  $('tab').hidden = !lista.length;
+  const nomeEt = Object.fromEntries(ETAPAS.map(e => [e.k, e.l]));
+  $('lista').innerHTML = lista.slice(0, 300).map(r => {
+    const e = etapa(r), sub = [telVer(get(r, 'tel')), get(r, 'email')].filter(Boolean).join(' · ');
+    const emp = get(r, 'empresa');
+    return `<tr data-row="${r.row}">
+      <td><b>${esc(get(r, 'nome') || '(sem nome)')}</b><span class="sub">${esc(sub)}${emp ? '<br>' + esc(emp) : ''}</span>${waLink(r) ? `<br><a class="wa" href="${waLink(r)}" target="_blank" rel="noopener">${WA_SVG}WhatsApp</a>` : ''}</td>
+      <td>${esc([get(r, 'cidade'), get(r, 'uf')].filter(Boolean).join(' / '))}</td>
+      <td>${esc(get(r, 'anuncio'))}</td>
+      <td>${esc(isoBr(paraIso(get(r, 'data'))) || get(r, 'data'))}</td>
+      <td><span class="chip ${e}">${nomeEt[e]}</span>${S.map.vend != null ? `<span class="dono">${get(r, 'vend') ? 'Resp.: ' + esc(get(r, 'vend')) : '<span class="semdono">Sem responsável</span>'}</span>` : ''}</td>
+      <td>${S.map.tent != null ? `${esc(get(r, 'tent') || '0')} <button class="mini ghost" data-mais="${r.row}" aria-label="Somar uma tentativa">+1</button>` : ''}</td></tr>`;
+  }).join('');
+
+  const vs = S.map.vend != null ? pessoas() : [];
+  const vsel = $('vend'), atual = vsel.value;
+  vsel.hidden = !vs.length;
+  vsel.innerHTML = '<option value="">Todos os responsáveis</option><option value="-"' + (atual === '-' ? ' selected' : '') + '>Sem responsável</option>' + vs.map(v => `<option${v === atual ? ' selected' : ''}>${esc(v)}</option>`).join('');
+}
+
+/* ---------- ficha do lead ---------- */
+function abrir(row) {
+  const r = row ? S.rows.find(x => x.row === row) : null;
+  S.edit = r;
+  $('tLead').textContent = r ? (get(r, 'nome') || 'Lead') : 'Novo lead';
+  const grupos = {};
+  campos().forEach(k => { const f = FK[k]; (grupos[f.g] = grupos[f.g] || []).push(f); });
+  let h = '';
+  if (r) {
+    const wa = waLink(r);
+    h += '<div class="rapido">' +
+      (wa ? `<a class="wa" style="margin:0" href="${wa}" target="_blank" rel="noopener">${WA_SVG}WhatsApp ${esc(telVer(get(r, 'tel')))}</a>` : '') +
+      (S.map.tent != null ? '<button type="button" class="mini" data-q="tent">+1 tentativa</button>' : '') +
+      (S.map.resp != null ? '<button type="button" class="mini" data-q="resp">Respondeu</button>' : '') +
+      (S.map.fechou != null ? '<button type="button" class="mini" data-q="perd">Descartar</button>' : '') +
+      (S.map.vend != null && S.usuario ? '<button type="button" class="mini" data-q="eu">Assumir</button>' : '') + '</div>';
+  }
+  Object.entries(grupos).forEach(([g, fs]) => {
+    h += `<fieldset><legend>${esc(g)}</legend>` + fs.map(f => campo(f, r)).join('') + '</fieldset>';
+  });
+  if (S.extras.length) {
+    h += '<fieldset><legend>Outras colunas da planilha</legend>' + S.extras.map(i => {
+      const v = r ? r.v[i] : '';
+      return `<label>${esc(S.headers[i])}<input name="x${i}" value="${esc(v)}"></label>`;
+    }).join('') + '</fieldset>';
+  }
+  $('form').innerHTML = h;
+  $('pLead').classList.add('on');
+  $('form').querySelector('input,select,textarea')?.focus();
+}
+
+function valorCampo(f, r) {
+  if (!r) return f.k === 'data' ? iso(new Date()) : '';
+  const v = get(r, f.k);
+  if (f.t === 'date') return paraIso(v, (paraIso(get(r, 'data')) || '').slice(0, 4));
+  if (f.t === 'select') {
+    const ops = opcoes(f);
+    if (sim(v)) return ops.find(o => sim(o)) || v;
+    if (nao(v)) return ops.find(o => nao(o)) || v;
+  }
+  if (f.t === 'money' || f.t === 'number') return num(v);
+  return v;
+}
+
+function campo(f, r) {
+  const falta = S.map[f.k] == null, v = valorCampo(f, r);
+  const dis = falta ? ' disabled' : '', cls = (f.t === 'textarea' ? 'w' : '') + (falta ? ' falta' : '');
+  let i;
+  if (f.t === 'pessoa') {
+    i = `<input name="${f.k}" list="dl-${f.k}" value="${esc(v)}" placeholder="Escolha ou digite um nome" autocomplete="off"${dis}><datalist id="dl-${f.k}">${pessoas().map(o => `<option value="${esc(o)}">`).join('')}</datalist>`;
+  } else if (f.t === 'select') {
+    const ops = opcoes(f).slice();
+    if (v && !ops.includes(v)) ops.unshift(v);
+    i = `<select name="${f.k}"${dis}><option value=""></option>${ops.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  } else if (f.t === 'textarea') {
+    i = `<textarea name="${f.k}"${dis}>${esc(v)}</textarea>`;
+  } else {
+    const type = {date:'date', tel:'tel', email:'email', number:'number'}[f.t] || 'text';  // contador fica texto: aceita "2/EMAIL"
+    const extra = f.t === 'money' ? ' inputmode="decimal" placeholder="0,00"' : f.t === 'number' ? ' min="0" step="1"' : '';
+    const vv = f.t === 'money' && v !== '' ? String(v).replace('.', ',') : v;
+    i = `<input name="${f.k}" type="${type}" value="${esc(vv)}"${extra}${dis}>`;
+  }
+  return `<label class="${cls.trim()}">${esc(f.l)}${i}</label>`;
+}
+
+// soma 1 mantendo o que a equipe escreve junto: "2/EMAIL" → "3/EMAIL"
+const maisUm = v => { v = String(v || '').trim(); return /\d+/.test(v) ? v.replace(/\d+/, n => +n + 1) : v ? '1/' + v : '1'; };
+function rapido(q) {
+  const fm = $('form');
+  const set = (k, v) => { const el = fm.elements[k]; if (el) { if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === v)) el.add(new Option(v, v)); el.value = v; } };
+  const sv = (k) => { const ops = opcoes(FK[k]); return ops.find(o => sim(o)) || 'SIM'; };
+  const nv = (k) => { const ops = opcoes(FK[k]); return ops.find(o => nao(o)) || 'NÃO'; };
+  if (q === 'tent') set('tent', maisUm(fm.elements.tent.value));
+  if (q === 'resp') set('resp', sv('resp'));
+  if (q === 'eu') set('vend', S.usuario.nome || S.usuario.email);
+  if (q === 'perd') { set('fechou', nv('fechou')); fm.elements.obs?.focus(); toast('Escreva o motivo do descarte e salve.'); }
+}
+
+function coletar() {
+  const fm = $('form'), r = S.edit, ch = [];
+  campos().forEach(k => {
+    const f = FK[k], col = S.map[k], el = fm.elements[k];
+    if (col == null || !el) return;
+    let nv = el.value.trim();
+    if (f.t === 'money') nv = nv === '' ? '' : num(nv);
+    if (f.t === 'number') nv = nv === '' ? '' : Number(nv);
+    const ov = valorCampo(f, r);
+    if (r && String(nv) === String(ov)) return;
+    if (!r && nv === '') return;
+    ch.push({col: col + 1, value: nv, type: f.t, k});
+  });
+  S.extras.forEach(i => {
+    const el = fm.elements['x' + i];
+    if (el && el.value !== (r ? r.v[i] : '')) ch.push({col: i + 1, value: el.value, type: 'text'});
+  });
+  return ch;
+}
+
+const mostra = c => c.type === 'date' ? isoBr(c.value) : c.type === 'money' ? brl(c.value) : String(c.value);
+function aplicarLocal(r, ch) { ch.forEach(c => { r.v[c.col - 1] = mostra(c); }); }
+
+function gravar(r, ch, ok) {
+  if (!ch.length) { ok && ok(); return; }
+  if (!r && S.map.nome != null && !ch.some(c => c.k === 'nome')) return toast('Preencha o nome do lead.');
+  const guard = r && S.map.nome != null ? {col: S.map.nome + 1, val: get(r, 'nome')} : null;
+  const send = ch.map(({col, value, type}) => ({col, value, type}));
+  const fim = row => {
+    if (r) aplicarLocal(r, ch);
+    else { const nr = {row, v: S.headers.map(() => '')}; aplicarLocal(nr, ch); S.rows.push(nr); }
+    render(); toast('Salvo na planilha.'); ok && ok();
+    if (LIVE) setTimeout(carregar, 1500);
+  };
+  if (!LIVE) return fim(r ? r.row : Math.max(1, ...S.rows.map(x => x.row)) + 1);
+  $('bSalvar').disabled = true;
+  chamar('salvar', {row: r ? r.row : null, changes: send, guard})
+    .then(j => { $('bSalvar').disabled = false; fim(j.row); })
+    .catch(e => { $('bSalvar').disabled = false; toast(e.message); });
+}
+
+/* ---------- configuração ---------- */
+function abrirCfg() {
+  const cs = campos();
+  const faltam = cs.filter(k => S.map[k] == null);
+  let h = `<p>Perfil ativo: <b>${esc(PERFIS[S.perfil]?.n || S.perfil)}</b>. ${cs.length} campos no formulário, ${faltam.length ? `<span class="no">${faltam.length} sem coluna na planilha</span>` : 'todos ligados a uma coluna'}.</p>
+  <table class="cfg stack"><thead><tr><th>Campo do CRM</th><th>Coluna da planilha</th></tr></thead><tbody>` +
+    cs.map(k => `<tr><td>${esc(FK[k].l)}</td><td>${S.map[k] != null ? esc(S.headers[S.map[k]]) + (S.listas[S.map[k]] ? ' · lista da planilha' : '') : '<span class="no">não encontrada</span>'}</td></tr>`).join('') +
+    '</tbody></table>' +
+    (faltam.length ? `<button class="pri cfgbtn" id="bCriar">Criar na planilha: ${esc(faltam.map(k => FK[k].a[0]).join(', '))}</button><p class="nota">As colunas novas entram no fim da aba, depois da última coluna.</p>` : '');
+  if (S.extras.length) h += `<p>Colunas da planilha fora do perfil (aparecem em "Outras colunas"): ${S.extras.map(i => esc(S.headers[i])).join(', ')}.</p>`;
+  const m = S.meta;
+  const st = !m ? [['Importação', 'prévia sem conexão']] : !m.ativa ? [['Importação pelo CRM', 'desligada (os leads chegam à planilha por outra integração)']] : [
+    ['Token da Meta', m.token ? 'configurado' : '<span class="no">falta META_TOKEN na Vercel</span>'],
+    ['Formulários', m.formularios ? esc(m.formularios) + ' escolhido(s)' : m.pagina ? 'todos da página ' + esc(m.pagina) : '<span class="no">falta META_FORM_IDS ou META_PAGE_ID</span>'],
+    ['Agendador', 'cron-job.org chamando /api/importar-meta']
+  ];
+  h += `<h2 style="font-size:24px;margin-top:20px">Leads do Meta Ads</h2>
+  <p>Cada lead novo que chega à planilha aparece aqui sozinho (a lista relê a planilha a cada minuto).</p>
+  <table class="cfg stack"><thead><tr><th>Item</th><th>Situação</th></tr></thead><tbody>${st.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
+  <p class="nota">Planilha, aba, perfil e e-mails liberados ficam nas variáveis do projeto na Vercel. Para mudar as opções de um dropdown, mude a validação de dados da coluna na própria planilha.</p>`;
+  $('cfg').innerHTML = h;
+  const b = $('bCriar');
+  if (b) b.onclick = () => {
+    const tit = faltam.map(k => FK[k].a[0]);
+    const ok = () => { toast('Colunas criadas: ' + tit.join(', ')); fechar(); };
+    if (!LIVE) { S.headers.push(...tit); S.rows.forEach(r => r.v.push(...tit.map(() => ''))); mapear(); render(); return ok(); }
+    b.disabled = true;
+    chamar('criar-colunas', {titulos: tit})
+      .then(j => { receber(j.dados); ok(); })
+      .catch(e => { b.disabled = false; toast(e.message); });
+  };
+  $('pCfg').classList.add('on');
+}
+
+/* ---------- dados ---------- */
+let tToast;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tToast); tToast = setTimeout(() => t.classList.remove('on'), 3500); }
+
+function receber(d) {
+  S.cliente = d.cliente; S.perfil = d.perfil; S.headers = d.headers; S.listas = d.listas || [];
+  S.rows = d.rows; S.meta = d.meta || null; S.responsaveis = d.responsaveis || []; S.descarte = d.descarte || [];
+  mapear(); render();
+  const h = new Date();
+  $('sync').textContent = `${PERFIS[S.perfil]?.n || S.perfil} · planilha lida às ${pad(h.getHours())}:${pad(h.getMinutes())}`;
+}
+function carregar() {
+  if (!LIVE) return demo();
+  return chamar('carregar').then(j => receber(j.dados)).catch(e => { $('sync').textContent = 'Erro: ' + e.message; });
+}
+
+/* ---------- login com Google ---------- */
+let gsi = null;
+function mostrarLogin(msg) {
+  $('pLogin').hidden = false;
+  $('lgErro').textContent = msg || '';
+  if (!GCID) { $('lgErro').textContent = 'Login não configurado: falta GOOGLE_CLIENT_ID na Vercel.'; return; }
+  const montar = () => {
+    google.accounts.id.initialize({client_id: GCID, callback: entrar, ux_mode: 'popup'});
+    google.accounts.id.renderButton($('gbtn'), {theme: 'filled_black', size: 'large', text: 'signin_with', locale: 'pt-BR'});
+  };
+  if (window.google?.accounts?.id) return montar();
+  if (!gsi) {
+    gsi = document.createElement('script');
+    gsi.src = 'https://accounts.google.com/gsi/client';
+    gsi.async = true;
+    gsi.onload = montar;
+    gsi.onerror = () => { $('lgErro').textContent = 'Não foi possível carregar o login do Google.'; };
+    document.head.appendChild(gsi);
+  }
+}
+function entrar(resp) {
+  $('lgErro').textContent = 'Entrando…';
+  chamar('login', {credential: resp.credential})
+    .then(j => { $('pLogin').hidden = true; mostrarUsuario(j.usuario); carregar(); })
+    .catch(e => { $('lgErro').textContent = e.message; });
+}
+function mostrarUsuario(u) {
+  S.usuario = u || null;
+  $('eu').hidden = $('bSair').hidden = !u;
+  $('eu').textContent = u ? (u.nome || u.email) : '';
+}
+async function iniciar() {
+  let j = null;
+  try {
+    const r = await fetch('/api/sessao', {credentials: 'same-origin'});
+    j = await r.json();
+  } catch (_) { j = null; }
+  if (!j || j.ok !== true || !j.modo) {           // sem servidor: prévia com dados de exemplo
+    $('demo').hidden = false;
+    $('dPerfil').innerHTML = Object.entries(PERFIS).map(([k, v]) => `<option value="${k}">${esc(v.n)}</option>`).join('');
+    $('dPerfil').onchange = () => { S.etapa = ''; demo(); };
+    return demo();
+  }
+  LIVE = true; GCID = j.googleClientId || '';
+  S.cliente = j.cliente; $('cli').textContent = j.cliente || 'CRM';
+  document.title = (j.cliente ? j.cliente + ' · ' : '') + 'CRM de leads';
+  setInterval(() => { if (LIVE && S.usuario && !document.querySelector('.painel.on') && !document.hidden) carregar(); }, 60000);
+  if (!j.usuario) return mostrarLogin();
+  mostrarUsuario(j.usuario);
+  carregar();
+}
+
+function demo() {
+  const p = $('dPerfil').value || 'EBAC';
+  const ks = PERFIS[p].f.split(' ');
+  const headers = ks.map(k => FK[k].a[0]);
+  const nomes = ['Ana Paula Ribeiro','Carlos Menezes','Juliana Prado','Rafael Tavares','Beatriz Lopes','Marcos Vinícius Rocha','Fernanda Alves','Lucas Martins','Patrícia Nogueira','Diego Fontes','Camila Duarte','Thiago Ramos','Larissa Pires','Eduardo Lima'];
+  const cid = [['São Paulo','SP'],['Campinas','SP'],['Curitiba','PR'],['Belo Horizonte','MG'],['Goiânia','GO'],['Recife','PE'],['Porto Alegre','RS']];
+  const an = p === 'TESLA' ? ['Datadora TTO 53','Codificadora jato de tinta','Datadora hot stamping'] : p === 'MARKECODE' ? ['Impressora térmica','Codificador laser','Etiquetadora'] : ['Curso UX Design','Curso Data Analytics','Curso Marketing Digital'];
+  const vend = ['Renata','Paulo','Sofia'];
+  const motivo = ['Sem orçamento agora','Só pesquisando preço','Telefone não existe','Já comprou de outro'];
+  const hoje = new Date();
+  const rows = nomes.map((n, i) => {
+    const d = new Date(hoje); d.setDate(d.getDate() - i * 2);
+    const st = [0,0,1,1,2,2,3,4,4,5,5,6,6,1][i];
+    const c = cid[i % cid.length];
+    const v = {data:isoBr(iso(d)), nome:n, tel:'(11) 9' + (8100 + i * 37) + '-' + (1200 + i * 91), email:n.split(' ')[0].toLowerCase() + '@exemplo.com',
+      cidade:c[0], uf:c[1], anuncio:an[i % 3], origem:i % 4 ? 'Meta Ads' : 'Google Ads', vend:vend[i % 3],
+      empresa:'Indústria ' + n.split(' ').pop(), seg:['Alimentos','Farmacêutico','Bebidas'][i % 3], cnpj:'', datadora:i % 2 ? 'Sim' : 'Não',
+      tent:String(st === 0 ? 0 : Math.min(st + 1, 4)), resp:st >= 2 ? 'Sim' : st === 1 ? 'Não' : '',
+      qualif:st >= 3 && st !== 6 ? 'Sim' : st === 6 ? 'Não' : '', prop:st >= 4 && st !== 6 ? 'Sim' : '',
+      vprop:st >= 4 && st !== 6 ? brl(4800 + i * 350) : '', neg:st === 4 ? 'Em negociação' : '',
+      fechou:st === 5 ? 'Sim' : st === 6 ? 'Não' : '', dfech:st === 5 ? isoBr(iso(hoje)) : '', valor:st === 5 ? brl(4500 + i * 300) : '',
+      obs:st === 6 ? motivo[i % 4] : '', idcrm:'', idop:''};
+    return {row:i + 2, v:ks.map(k => v[k] ?? '')};
+  });
+  receber({cliente:'Cliente exemplo', perfil:p, headers, listas:[], rows, meta:null});
+  $('sync').textContent = PERFIS[p].n + ' · dados de exemplo';
+}
+
+/* ---------- eventos ---------- */
+$('funil').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (!b) return; S.etapa = S.etapa === b.dataset.e ? '' : b.dataset.e; render(); });
+$('lista').addEventListener('click', e => {
+  const m = e.target.closest('[data-mais]');
+  if (m) {
+    e.stopPropagation();
+    const r = S.rows.find(x => x.row === +m.dataset.mais);
+    return gravar(r, [{col:S.map.tent + 1, value:maisUm(get(r, 'tent')), type:'contador', k:'tent'}]);
+  }
+  if (e.target.closest('a')) return;
+  const tr = e.target.closest('tr[data-row]');
+  if (tr) abrir(+tr.dataset.row);
+});
+['q', 'per', 'vend'].forEach(id => $(id).addEventListener('input', render));
+$('bNovo').onclick = () => abrir(null);
+$('bAtu').onclick = carregar;
+$('bCfg').onclick = abrirCfg;
+$('bSalvar').onclick = () => gravar(S.edit, coletar(), fechar);
+$('form').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) rapido(b.dataset.q); });
+$('form').addEventListener('submit', e => e.preventDefault());
+function fechar() { document.querySelectorAll('.painel.on').forEach(p => p.classList.remove('on')); }
+document.querySelectorAll('[data-fecha]').forEach(b => b.onclick = fechar);
+document.querySelectorAll('.painel').forEach(p => p.addEventListener('click', e => { if (e.target === p) fechar(); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+
+$('bSair').onclick = () => chamar('logout', {}).catch(() => {}).then(() => location.reload());
+iniciar();
+}
+</script>
+</body>
+</html>

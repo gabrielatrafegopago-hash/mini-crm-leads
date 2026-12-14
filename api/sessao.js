@@ -1,0 +1,8 @@
+import { config } from './_lib/config.js';
+import { sessaoDe } from './_lib/auth.js';
+import { json, tratar } from './_lib/http.js';
+
+export default tratar(async (req, res) => {
+  const cfg = config();
+  json(res, 200, { ok: true, modo: 'api', cliente: cfg.cliente, googleClientId: cfg.googleClientId, usuario: sessaoDe(req, cfg) });
+});

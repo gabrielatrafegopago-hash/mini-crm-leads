@@ -1,0 +1,14 @@
+{
+  "name": "mini-crm-leads",
+  "private": true,
+  "type": "module",
+  "description": "Mini CRM de leads ligado a uma planilha do Google Sheets. Um projeto na Vercel por cliente.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node test/dev-server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "google-auth-library": "^9.15.1"
+  }
+}
