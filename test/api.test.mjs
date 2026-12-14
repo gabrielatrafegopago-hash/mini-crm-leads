@@ -112,6 +112,18 @@ test('importar-meta: exige a chave do agendador e grava sem duplicar', async () 
   assert.equal(r2.body.gravados, 0, 'rodar de novo não duplica');
 });
 
+test('sem SESSION_SECRET, o segredo vem da conta de serviço e muda por cliente', async () => {
+  const { config } = await import('../api/_lib/config.js');
+  delete process.env.SESSION_SECRET;
+  process.env.GOOGLE_SERVICE_ACCOUNT = '{"client_email":"x","private_key":"k"}';
+  const a = config().sessionSecret;
+  assert.ok(a.length >= 32);
+  process.env.CLIENTE = 'Markecode';
+  assert.notEqual(config().sessionSecret, a);
+  delete process.env.GOOGLE_SERVICE_ACCOUNT;
+  assert.equal(config().sessionSecret, '');
+});
+
 test('traduzir usa o nome do formulário quando falta o anúncio', () => {
   const t = traduzir({ created_time: 'x', field_data: [{ name: 'full_name', values: ['A'] }] }, { origem: 'Meta Ads' }, 'forms_ebac_julho_v1');
   assert.equal(t.anuncio, 'forms_ebac_julho_v1'); assert.equal(t.origem, 'Meta Ads');

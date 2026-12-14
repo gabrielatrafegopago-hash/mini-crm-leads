@@ -1,4 +1,15 @@
 // Tudo o que muda de um cliente para outro vem das variáveis de ambiente do projeto na Vercel.
+import crypto from 'node:crypto';
+
+// Sem SESSION_SECRET, deriva um segredo da chave privada da conta de serviço (que já é secreta),
+// separado por cliente. Trocar a chave da conta de serviço desloga todo mundo, o que é o esperado.
+function segredoSessao(e) {
+  if (e.SESSION_SECRET) return e.SESSION_SECRET;
+  const conta = String(e.GOOGLE_SERVICE_ACCOUNT || '').trim();
+  if (!conta) return '';
+  return crypto.createHash('sha256').update('crm-sessao|' + (e.CLIENTE || '') + '|' + conta).digest('base64url');
+}
+
 const lista = v => String(v || '').split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
 
 export function config() {
@@ -11,7 +22,7 @@ export function config() {
     linhaCab: Math.max(1, Number(e.LINHA_CABECALHO) || 1),
     emails: lista(e.ALLOWED_EMAILS).map(s => s.toLowerCase()),
     googleClientId: e.GOOGLE_CLIENT_ID || '',
-    sessionSecret: e.SESSION_SECRET || '',
+    sessionSecret: segredoSessao(e),
     cronSecret: e.CRON_SECRET || '',
     responsaveis: lista(e.RESPONSAVEIS),
     descarte: lista(e.PALAVRAS_DESCARTE),

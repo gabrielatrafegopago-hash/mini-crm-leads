@@ -55,12 +55,14 @@ Para o próximo cliente, repita: mesmo repositório, outro nome de projeto, outr
 | `PERFIL` | EBAC | MARKECODE |
 | `SHEET_ID` | `1kj2MOApmbqXL4nqGgbqOWgi2ChhZGnZMsMVEtbCH6vE` | ID da planilha (o trecho entre `/d/` e `/edit` no link) |
 | `ABA` | Andamento dos Leads | nome da aba dos leads |
-| `ALLOWED_EMAILS` | e-mails da equipe EBAC | e-mails da equipe Markecode |
+| `ALLOWED_EMAILS` | `@ebac.ind.br` | e-mails da equipe Markecode |
 | `META_IMPORTAR` | **false** (a planilha já recebe os leads por outra integração) | true, se não houver integração |
 | `META_FORM_IDS` | 898529399385828 (forms_ebac_julho_v1, só se um dia ligar) | IDs dos formulários |
-| `SESSION_SECRET` | aleatório, só da EBAC | aleatório, só da Markecode |
+| `GOOGLE_CLIENT_ID` | o mesmo nos dois | o mesmo nos dois |
+| `GOOGLE_SERVICE_ACCOUNT` | o mesmo nos dois (secreto) | o mesmo nos dois (secreto) |
 
-Gere segredos com: `openssl rand -base64 48`
+`SESSION_SECRET` é opcional: vazio, o CRM gera um segredo por cliente a partir da chave da conta de serviço.
+Para `CRON_SECRET` (só com importação do Meta), use uma senha aleatória longa, de 32 caracteres ou mais, de um gerador de senhas.
 
 ## Leads do Meta a cada 5 minutos (cron-job.org, grátis)
 Só para clientes com `META_IMPORTAR=true`.
