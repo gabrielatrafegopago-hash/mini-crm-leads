@@ -4,11 +4,11 @@ import http from 'node:http';
 import fs from 'node:fs';
 import { deps } from '../api/_lib/google.js';
 import { assinar } from '../api/_lib/auth.js';
-import { criarPlanilha, CAB_EBAC, LINHAS_EBAC } from './fake-sheets.mjs';
+import { criarPlanilha, CAB_TESTE, LINHAS_TESTE } from './fake-sheets.mjs';
 
 const SEG = 'dev-'.padEnd(40, 'x');
 Object.assign(process.env, { CLIENTE: 'EBAC', LOGO: '/logos/ebac.webp', PERFIL: 'EBAC', SHEET_ID: 'PLAN', ABA: 'Andamento dos Leads', ALLOWED_EMAILS: 'dev@local.test', SESSION_SECRET: SEG, GOOGLE_CLIENT_ID: '' });
-export const plan = criarPlanilha({ titulo: 'Andamento dos Leads', linhas: [CAB_EBAC, ...LINHAS_EBAC] });
+export const plan = criarPlanilha({ titulo: 'Andamento dos Leads', linhas: [CAB_TESTE, ...LINHAS_TESTE] });
 deps.request = plan.request;
 export const COOKIE_DEV = assinar({ email: 'dev@local.test', nome: 'Dev Local' }, SEG);
 

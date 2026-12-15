@@ -4,7 +4,7 @@ import { deps as gdeps } from '../api/_lib/google.js';
 import { deps as mdeps, traduzir } from '../api/_lib/meta.js';
 import { limparCache, letra, conv } from '../api/_lib/planilha.js';
 import { assinar, verificar, permitido } from '../api/_lib/auth.js';
-import { criarPlanilha, CAB_EBAC, LINHAS_EBAC } from './fake-sheets.mjs';
+import { criarPlanilha, CAB_TESTE, LINHAS_TESTE } from './fake-sheets.mjs';
 import sessao from '../api/sessao.js';
 import carregar from '../api/carregar.js';
 import salvar from '../api/salvar.js';
@@ -14,8 +14,8 @@ import importar from '../api/importar-meta.js';
 const SEG = 'x'.repeat(40), CRON = 'c'.repeat(40);
 let plan;
 beforeEach(() => {
-  Object.assign(process.env, { CLIENTE: 'EBAC', PERFIL: 'EBAC', SHEET_ID: 'PLAN', ABA: 'Andamento dos Leads', ALLOWED_EMAILS: 'ana@ebac.com, @markecode.com', SESSION_SECRET: SEG, CRON_SECRET: CRON, META_IMPORTAR: 'false', META_ORIGEM: 'plataforma', META_TOKEN: 'tok', META_FORM_IDS: '898529399385828' });
-  plan = criarPlanilha({ titulo: 'Andamento dos Leads', linhas: [CAB_EBAC, ...LINHAS_EBAC] });
+  Object.assign(process.env, { CLIENTE: 'EBAC', PERFIL: 'EBAC', SHEET_ID: 'PLAN', ABA: 'Andamento dos Leads', ALLOWED_EMAILS: 'ana@cliente.com, @equipe.com', SESSION_SECRET: SEG, CRON_SECRET: CRON, META_IMPORTAR: 'false', META_ORIGEM: 'plataforma', META_TOKEN: 'tok', META_FORM_IDS: '898529399385828' });
+  plan = criarPlanilha({ titulo: 'Andamento dos Leads', linhas: [CAB_TESTE, ...LINHAS_TESTE] });
   gdeps.request = plan.request;
   limparCache();
 });
@@ -26,7 +26,7 @@ function chamar(fn, { method = 'GET', body, cookie = '', headers = {} } = {}) {
     fn({ method, body, headers: { cookie, ...(method === 'POST' ? { 'content-type': 'application/json' } : {}), ...headers } }, res);
   });
 }
-const logado = (email = 'ana@ebac.com') => 'crm_session=' + encodeURIComponent(assinar({ email, nome: 'Ana' }, SEG));
+const logado = (email = 'ana@cliente.com') => 'crm_session=' + encodeURIComponent(assinar({ email, nome: 'Ana' }, SEG));
 
 test('letras de coluna e conversão de valores', () => {
   assert.equal(letra(1), 'A'); assert.equal(letra(26), 'Z'); assert.equal(letra(27), 'AA'); assert.equal(letra(15), 'O');
@@ -41,9 +41,11 @@ test('sessão: assinatura, validade e lista de e-mails', () => {
   assert.equal(verificar(t + 'x', SEG), null);
   assert.equal(verificar(t, 'y'.repeat(40)), null);
   assert.equal(verificar(t, SEG, Date.now() + 8 * 864e5), null);
-  assert.ok(permitido('Fulano@Markecode.com', ['@markecode.com']));
-  assert.ok(!permitido('fulano@markecode.com.br.evil.com', ['@markecode.com']));
-  assert.ok(!permitido('x@gmail.com', ['ana@ebac.com']));
+  assert.ok(permitido('Fulano@Cliente.com', ['@cliente.com']));
+  assert.ok(!permitido('fulano@cliente.com.br.evil.com', ['@cliente.com']));
+  assert.ok(!permitido('x@gmail.com', ['ana@cliente.com']));
+  assert.ok(permitido('qualquer@gmail.com', ['*']));
+  assert.ok(!permitido('', ['*']));
   assert.throws(() => assinar({}, 'curto'));
 });
 
@@ -52,13 +54,13 @@ test('sem login: carregar devolve 401; sessao informa cliente', async () => {
   const s = await chamar(sessao);
   assert.equal(s.body.cliente, 'EBAC'); assert.equal(s.body.usuario, null);
   // e-mail removido da lista perde acesso mesmo com cookie válido
-  assert.equal((await chamar(carregar, { cookie: logado('saiu@ebac.com') })).status, 401);
+  assert.equal((await chamar(carregar, { cookie: logado('saiu@cliente.com') })).status, 401);
 });
 
 test('carregar lê cabeçalho e histórico como a planilha mostra', async () => {
   const r = await chamar(carregar, { cookie: logado() });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body.dados.headers, CAB_EBAC);
+  assert.deepEqual(r.body.dados.headers, CAB_TESTE);
   assert.equal(r.body.dados.rows.length, 5);
   assert.equal(r.body.dados.rows[0].row, 2);
   assert.equal(r.body.dados.rows[1].v[13], '691,6');
@@ -118,13 +120,13 @@ test('sem SESSION_SECRET, o segredo vem da conta de serviço e muda por cliente'
   process.env.GOOGLE_SERVICE_ACCOUNT = '{"client_email":"x","private_key":"k"}';
   const a = config().sessionSecret;
   assert.ok(a.length >= 32);
-  process.env.CLIENTE = 'Markecode';
+  process.env.CLIENTE = 'Outro cliente';
   assert.notEqual(config().sessionSecret, a);
   delete process.env.GOOGLE_SERVICE_ACCOUNT;
   assert.equal(config().sessionSecret, '');
 });
 
 test('traduzir usa o nome do formulário quando falta o anúncio', () => {
-  const t = traduzir({ created_time: 'x', field_data: [{ name: 'full_name', values: ['A'] }] }, { origem: 'Meta Ads' }, 'forms_ebac_julho_v1');
-  assert.equal(t.anuncio, 'forms_ebac_julho_v1'); assert.equal(t.origem, 'Meta Ads');
+  const t = traduzir({ created_time: 'x', field_data: [{ name: 'full_name', values: ['A'] }] }, { origem: 'Meta Ads' }, 'formulario_teste');
+  assert.equal(t.anuncio, 'formulario_teste'); assert.equal(t.origem, 'Meta Ads');
 });

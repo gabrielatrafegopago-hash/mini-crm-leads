@@ -33,6 +33,7 @@ export function verificar(token, s, agora = Date.now()) {
 export function permitido(email, lista) {
   email = String(email || '').toLowerCase().trim();
   if (!email) return false;
+  if (lista.includes('*')) return true;              // * = qualquer conta Google verificada
   return lista.some(p => p.startsWith('@') ? email.endsWith(p) : email === p);
 }
 

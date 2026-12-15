@@ -280,8 +280,6 @@ const FK = Object.fromEntries(F.map(f => [f.k, f]));
 const EDITAVEL = new Set(['Atendimento', 'Venda']);
 const PERFIS = {
   EBAC: {n:'EBAC', f:'data nome tel email cidade anuncio origem vend resp tent obs prop fechou dfech valor'},
-  TESLA: {n:'Tesla', f:'data nome tel email cidade uf anuncio datadora seg cnpj empresa idcrm idop vend resp tent obs qualif prop vprop dprop neg fechou dfech valor'},
-  MARKECODE: {n:'Markecode', f:'data nome tel email cidade uf empresa seg anuncio origem vend obs resp tent prop fechou dfech valor'},
   COMPLETO: {n:'Completo (todos os campos)', f:F.map(f => f.k).join(' ')}
 };
 const ETAPAS = [
@@ -777,7 +775,7 @@ function demo() {
   const headers = ks.map(k => FK[k].a[0]);
   const nomes = ['Ana Paula Ribeiro','Carlos Menezes','Juliana Prado','Rafael Tavares','Beatriz Lopes','Marcos Vinícius Rocha','Fernanda Alves','Lucas Martins','Patrícia Nogueira','Diego Fontes','Camila Duarte','Thiago Ramos','Larissa Pires','Eduardo Lima'];
   const cid = [['São Paulo','SP'],['Campinas','SP'],['Curitiba','PR'],['Belo Horizonte','MG'],['Goiânia','GO'],['Recife','PE'],['Porto Alegre','RS']];
-  const an = p === 'TESLA' ? ['Datadora TTO 53','Codificadora jato de tinta','Datadora hot stamping'] : p === 'MARKECODE' ? ['Impressora térmica','Codificador laser','Etiquetadora'] : ['Sensor indutivo','Cortina de luz','Kit todos os sensores'];
+  const an = ['Sensor indutivo','Cortina de luz','Kit todos os sensores'];
   const vend = ['Renata','Paulo','Sofia'];
   const motivo = ['Sem orçamento agora','Só pesquisando preço','Telefone não existe','Já comprou de outro'];
   const hoje = new Date();

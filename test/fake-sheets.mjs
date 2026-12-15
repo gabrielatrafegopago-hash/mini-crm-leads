@@ -43,12 +43,12 @@ export function criarPlanilha({ id = 'PLAN', titulo = 'Leads', linhas = [], colu
   return { st, request };
 }
 
-export const CAB_EBAC = ['DATA DE CADASTRO', 'NOME', 'TELEFONE', 'EMAIL', 'CIDADE', 'ANÚNCIO', 'ORIGEM', 'LEAD RESPONDEU?', 'TENTATIIVAS DE CONTATO', 'OBSERVAÇÃO/ MOTIVO DE DESCARTE', 'PROPOSTA ENVIADA?', 'FECHOU?', 'DATA FECHAMENTO', 'VALOR'];
+export const CAB_TESTE = ['DATA DE CADASTRO', 'NOME', 'TELEFONE', 'EMAIL', 'CIDADE', 'ANÚNCIO', 'ORIGEM', 'LEAD RESPONDEU?', 'TENTATIIVAS DE CONTATO', 'OBSERVAÇÃO/ MOTIVO DE DESCARTE', 'PROPOSTA ENVIADA?', 'FECHOU?', 'DATA FECHAMENTO', 'VALOR'];
 // Formatos copiados da planilha real (nomes e contatos inventados)
-export const LINHAS_EBAC = [
-  ['2026-07-20T15:31:45-05:00', 'Ana Teste', 'p:+5514991380425', 'ana@ex.com', 'lins', 'ebac_pouso-form-nativo_criativo-carrossel_todos-sensores', 'fb', 'SIM ', '6/EMAIL', 'ELETRICISTA, PASSEI ORÇ', 'SIM '],
-  ['2026-08-10T22:18:40.000Z', 'Bruno Teste', '5512981409260', 'bruno@ex.com', 'Lorena', 'ebac_pouso', 'fb', 'SIM', '2', 'CATÁLOGO ', 'SIM', 'SIM', '31/08/2026', '691,6'],
-  ['2026-09-05T11:13:00.000Z', 'Carla Teste', '5511972203850', 'carla@ex.com', 'Mauá', 'ebac_pouso', 'ig', 'sim', '1', 'sensor difuso', 'sim', 'sim ', '10/09/26', '3.740,00'],
-  ['2026-10-01T12:03:38.000Z', 'Davi Teste', '5541987406572', 'davi@ex.com', 'Campo Largo', 'ebac_pouso', 'ig', 'NÃO', 'EMAIL', 'TEL INVÁLIDO '],
-  ['2026-12-14T13:55:07.000Z', 'Eva Teste', '5584991330086', 'eva@ex.com', 'Natal', 'ebac_pouso', 'ig']
+export const LINHAS_TESTE = [
+  ['2026-07-20T15:31:45-05:00', 'Ana Teste', 'p:+5514991380425', 'ana@ex.com', 'lins', 'anuncio_teste-form-nativo_criativo-carrossel_todos-sensores', 'fb', 'SIM ', '6/EMAIL', 'ELETRICISTA, PASSEI ORÇ', 'SIM '],
+  ['2026-08-10T22:18:40.000Z', 'Bruno Teste', '5512981409260', 'bruno@ex.com', 'Lorena', 'anuncio_teste', 'fb', 'SIM', '2', 'CATÁLOGO ', 'SIM', 'SIM', '31/08/2026', '691,6'],
+  ['2026-09-05T11:13:00.000Z', 'Carla Teste', '5511972203850', 'carla@ex.com', 'Mauá', 'anuncio_teste', 'ig', 'sim', '1', 'sensor difuso', 'sim', 'sim ', '10/09/26', '3.740,00'],
+  ['2026-10-01T12:03:38.000Z', 'Davi Teste', '5541987406572', 'davi@ex.com', 'Campo Largo', 'anuncio_teste', 'ig', 'NÃO', 'EMAIL', 'TEL INVÁLIDO '],
+  ['2026-12-14T13:55:07.000Z', 'Eva Teste', '5584991330086', 'eva@ex.com', 'Natal', 'anuncio_teste', 'ig']
 ];
