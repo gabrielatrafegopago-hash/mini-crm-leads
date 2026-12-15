@@ -10,12 +10,22 @@ function segredoSessao(e) {
   return crypto.createHash('sha256').update('crm-sessao|' + (e.CLIENTE || '') + '|' + conta).digest('base64url');
 }
 
+// Logo: LOGO na Vercel, ou /logos/<cliente>.webp (ex.: EBAC → /logos/ebac.webp). Cor: COR em #rrggbb.
+const slug = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function logoDe(e) {
+  const v = String(e.LOGO || '').trim();
+  if (/^(\/[\w./-]+|https:\/\/[^\s"'<>]+)$/.test(v)) return v;
+  return e.CLIENTE ? '/logos/' + slug(e.CLIENTE) + '.webp' : '';
+}
+
 const lista = v => String(v || '').split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
 
 export function config() {
   const e = process.env;
   return {
     cliente: e.CLIENTE || 'CRM',
+    logo: logoDe(e),
+    cor: /^#[0-9a-f]{6}$/i.test(String(e.COR || '').trim()) ? String(e.COR).trim() : '',
     perfil: String(e.PERFIL || 'COMPLETO').toUpperCase(),
     sheetId: e.SHEET_ID || '',
     aba: e.ABA || '',

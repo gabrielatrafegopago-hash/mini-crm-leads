@@ -4,5 +4,5 @@ import { json, tratar } from './_lib/http.js';
 
 export default tratar(async (req, res) => {
   const cfg = config();
-  json(res, 200, { ok: true, modo: 'api', cliente: cfg.cliente, googleClientId: cfg.googleClientId, usuario: sessaoDe(req, cfg) });
+  json(res, 200, { ok: true, modo: 'api', cliente: cfg.cliente, logo: cfg.logo, cor: cfg.cor, googleClientId: cfg.googleClientId, usuario: sessaoDe(req, cfg) });
 });

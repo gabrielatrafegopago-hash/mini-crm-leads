@@ -7,7 +7,7 @@ import { assinar } from '../api/_lib/auth.js';
 import { criarPlanilha, CAB_EBAC, LINHAS_EBAC } from './fake-sheets.mjs';
 
 const SEG = 'dev-'.padEnd(40, 'x');
-Object.assign(process.env, { CLIENTE: 'EBAC (local)', PERFIL: 'EBAC', SHEET_ID: 'PLAN', ABA: 'Andamento dos Leads', ALLOWED_EMAILS: 'dev@local.test', SESSION_SECRET: SEG, GOOGLE_CLIENT_ID: '' });
+Object.assign(process.env, { CLIENTE: 'EBAC', LOGO: '/logos/ebac.webp', PERFIL: 'EBAC', SHEET_ID: 'PLAN', ABA: 'Andamento dos Leads', ALLOWED_EMAILS: 'dev@local.test', SESSION_SECRET: SEG, GOOGLE_CLIENT_ID: '' });
 export const plan = criarPlanilha({ titulo: 'Andamento dos Leads', linhas: [CAB_EBAC, ...LINHAS_EBAC] });
 deps.request = plan.request;
 export const COOKIE_DEV = assinar({ email: 'dev@local.test', nome: 'Dev Local' }, SEG);
@@ -24,6 +24,11 @@ export const server = http.createServer(async (req, res) => {
     return rotas[m[1]](req, res);
   }
   if (u.pathname === '/') { res.setHeader('Content-Type', 'text/html; charset=utf-8'); return res.end(fs.readFileSync(new URL('../public/index.html', import.meta.url))); }
+  const TIPOS = { '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.html': 'text/html; charset=utf-8' };
+  const ext = (u.pathname.match(/\.\w+$/) || [''])[0];
+  if (TIPOS[ext] && !u.pathname.includes('..')) {
+    try { const b = fs.readFileSync(new URL('../public' + decodeURIComponent(u.pathname), import.meta.url)); res.setHeader('Content-Type', TIPOS[ext]); return res.end(b); } catch {}
+  }
   res.statusCode = 404; res.end('não encontrado');
 });
 if (process.argv[1].endsWith('dev-server.mjs')) {
