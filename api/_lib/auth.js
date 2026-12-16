@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { OAuth2Client } from 'google-auth-library';
 import { ErroPublico } from './config.js';
+import { lerUsuarios, versaoSenha } from './acessos.js';
 
 const COOKIE = 'crm_session';
 const DURACAO = 7 * 24 * 3600; // 7 dias
@@ -56,11 +57,21 @@ function lerCookie(req, nome) {
   return '';
 }
 
-export function sessaoDe(req, cfg) {
+export const eAdmin = (email, cfg) => !!email && cfg.admins.length > 0 && permitido(email, cfg.admins);
+
+export async function sessaoDe(req, cfg) {
   const d = verificar(lerCookie(req, COOKIE), cfg.sessionSecret);
+  if (!d) return null;
+  if (d.via === 'senha') {
+    // usuário removido, desativado ou com senha trocada perde o acesso (a lista é relida a cada 30 s)
+    if (!cfg.acessosId) return null;
+    const u = (await lerUsuarios(cfg)).find(x => x.usuario === d.email && x.ativo && x.hash);
+    if (!u || versaoSenha(u.hash) !== d.v) return null;
+    return { email: u.usuario, nome: u.nome || u.usuario, via: 'senha', admin: u.papel === 'admin' };
+  }
   // quem foi tirado da lista perde o acesso na hora, mesmo com sessão aberta
-  if (!d || !permitido(d.email, cfg.emails)) return null;
-  return { email: d.email, nome: d.nome || '' };
+  if (!permitido(d.email, cfg.emails)) return null;
+  return { email: d.email, nome: d.nome || '', via: 'google', admin: eAdmin(d.email, cfg) };
 }
 
 export function cookieSessao(token) {

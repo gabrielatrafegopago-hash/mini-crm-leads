@@ -31,6 +31,8 @@ export function config() {
     aba: e.ABA || '',
     linhaCab: Math.max(1, Number(e.LINHA_CABECALHO) || 1),
     emails: lista(e.ALLOWED_EMAILS).map(s => s.toLowerCase()),
+    admins: lista(e.ADMINS).map(s => s.toLowerCase()).filter(s => s !== '*'),   // contas Google que administram os acessos
+    acessosId: String(e.ACESSOS_SHEET_ID || '').trim(),                           // planilha fechada com usuários e senhas
     googleClientId: e.GOOGLE_CLIENT_ID || '',
     sessionSecret: segredoSessao(e),
     cronSecret: e.CRON_SECRET || '',

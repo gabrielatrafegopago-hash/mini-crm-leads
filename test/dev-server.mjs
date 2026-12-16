@@ -7,9 +7,10 @@ import { assinar } from '../api/_lib/auth.js';
 import { criarPlanilha, CAB_TESTE, LINHAS_TESTE } from './fake-sheets.mjs';
 
 const SEG = 'dev-'.padEnd(40, 'x');
-Object.assign(process.env, { CLIENTE: 'EBAC', LOGO: '/logos/ebac.webp', PERFIL: 'EBAC', SHEET_ID: 'PLAN', ABA: 'Andamento dos Leads', ALLOWED_EMAILS: 'dev@local.test', SESSION_SECRET: SEG, GOOGLE_CLIENT_ID: '' });
+Object.assign(process.env, { CLIENTE: 'EBAC', LOGO: '/logos/ebac.webp', PERFIL: 'EBAC', SHEET_ID: 'PLAN', ABA: 'Andamento dos Leads', ALLOWED_EMAILS: 'dev@local.test', ADMINS: 'dev@local.test', ACESSOS_SHEET_ID: 'ACESSOS', SESSION_SECRET: SEG, GOOGLE_CLIENT_ID: '' });
 export const plan = criarPlanilha({ titulo: 'Andamento dos Leads', linhas: [CAB_TESTE, ...LINHAS_TESTE] });
-deps.request = plan.request;
+export const acessos = criarPlanilha({ id: 'ACESSOS', titulo: 'Usuarios', linhas: [] });   // usuários e senhas (planilha separada)
+deps.request = opts => (String(opts.url).includes('/ACESSOS') ? acessos : plan).request(opts);
 export const COOKIE_DEV = assinar({ email: 'dev@local.test', nome: 'Dev Local' }, SEG);
 
 const rotas = {};

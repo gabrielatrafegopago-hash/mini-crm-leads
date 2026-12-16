@@ -14,7 +14,7 @@ export function corpo(req) {
 }
 
 /** Confere método, tipo do envio (protege contra envio de outro site) e sessão. Devolve o usuário ou null. */
-export function exigir(req, res, metodo, { login = true } = {}) {
+export async function exigir(req, res, metodo, { login = true, admin = false } = {}) {
   if (req.method !== metodo) {
     res.setHeader('Allow', metodo);
     json(res, 405, { ok: false, erro: 'Método não permitido.' });
@@ -25,8 +25,9 @@ export function exigir(req, res, metodo, { login = true } = {}) {
     return null;
   }
   if (!login) return {};
-  const u = sessaoDe(req, config());
+  const u = await sessaoDe(req, config());
   if (!u) { json(res, 401, { ok: false, erro: 'Faça login para continuar.' }); return null; }
+  if (admin && !u.admin) { json(res, 403, { ok: false, erro: 'Só quem administra os acessos pode fazer isso.' }); return null; }
   return u;
 }
 

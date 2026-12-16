@@ -148,6 +148,18 @@ dl.info dd{margin:0;font-size:14px;overflow-wrap:anywhere}
 .login h2{font-size:28px}
 .login p{margin:0;color:var(--mute)}
 #lgErro{color:var(--bad)}
+.ou{display:flex;align-items:center;gap:10px;width:100%;color:var(--mute);font-size:13px}
+.ou::before,.ou::after{content:"";flex:1;height:1px;background:var(--line)}
+.ou[hidden],.lgform[hidden]{display:none}
+.lgform{width:100%;display:flex;flex-direction:column;gap:10px;text-align:left}
+.lgform .btn{justify-content:center}
+.aceform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.aceform .btn{justify-content:center}
+.senhanova{padding:12px 14px;border-radius:12px;background:#FFF7DB;border:1px solid #F2D675;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.senhanova code{font:600 18px ui-monospace,Consolas,monospace;letter-spacing:.04em;background:#fff;padding:4px 10px;border-radius:8px;user-select:all}
+.acoes{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--soft);font-size:12px;font-weight:600}
+.tag.adm{background:var(--ink);color:#fff}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;z-index:20;display:none;max-width:90vw;box-shadow:var(--sh)}
 .toast.on{display:block}
 .cfg td,.cfg th{font-size:14px}
@@ -161,7 +173,7 @@ dl.info dd{margin:0;font-size:14px;overflow-wrap:anywhere}
   .wrap{padding-inline:14px}
   .logo img{height:34px}.logo small{display:none}#euNome{display:none}
   .stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:calc(8em + 14px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}.stack tbody tr{border-bottom:1px solid var(--line)}
-  fieldset,dl.info{grid-template-columns:minmax(0,1fr)}
+  fieldset,dl.info,.aceform{grid-template-columns:minmax(0,1fr)}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 12px}.kpi{padding:10px 12px}.kpi b{font-size:20px}
 }
 </style>
@@ -173,6 +185,7 @@ dl.info dd{margin:0;font-size:14px;overflow-wrap:anywhere}
   <button id="nLeads" aria-label="Leads" aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></button>
   <button id="bNovo" aria-label="Novo lead"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></button>
   <button id="bAtu" aria-label="Atualizar"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
+  <button id="bAce" aria-label="Acessos" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2"/></svg></button>
   <button id="bCfg" aria-label="Configuração"><svg class="i" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
   <button id="bSair" class="fim" aria-label="Sair" hidden><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
 </nav>
@@ -218,11 +231,22 @@ dl.info dd{margin:0;font-size:14px;overflow-wrap:anywhere}
   <div class="pb"><div class="bloco" id="cfg"></div></div>
 </section></div>
 
+<div class="painel" id="pAce"><section role="dialog" aria-modal="true" aria-labelledby="tAce">
+  <div class="ph"><h2 id="tAce">Acessos</h2><button class="x" data-fecha aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="pb" id="ace"></div>
+</section></div>
+
 <div class="login" id="pLogin" hidden><section role="dialog" aria-modal="true" aria-labelledby="tLogin">
   <img id="lgLogo" alt="" hidden>
   <h2 id="tLogin">Entrar no CRM</h2>
   <p id="lgTxt">Use a conta Google liberada para este CRM.</p>
   <div id="gbtn"></div>
+  <div class="ou" id="lgOu" hidden>ou</div>
+  <form class="lgform" id="lgForm" hidden>
+    <label>Usuário<input id="lgUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>Senha<input id="lgPass" name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn pri" type="submit" id="lgEntrar">Entrar</button>
+  </form>
   <p class="nota" id="lgErro" role="alert"></p>
 </section></div>
 
@@ -231,7 +255,7 @@ dl.info dd{margin:0;font-size:14px;overflow-wrap:anywhere}
 <script>
 {
 // Modo: 'api' (publicado na Vercel) ou prévia com dados de exemplo (sem servidor)
-let LIVE = false, GCID = '';
+let LIVE = false, GCID = '', SENHA = false;
 async function chamar(rota, corpo) {
   const op = corpo === undefined ? {credentials: 'same-origin'}
     : {method: 'POST', credentials: 'same-origin', headers: {'content-type': 'application/json'}, body: JSON.stringify(corpo)};
@@ -686,6 +710,88 @@ function abrirCfg() {
   $('pCfg').querySelector('.x').focus();
 }
 
+/* ---------- acessos (usuário e senha) ---------- */
+const papelTag = p => p === 'admin' ? '<span class="tag adm">Administrador</span>' : '<span class="tag">Usuário</span>';
+function senhaMostrada(usuario, senha) {
+  return `<div class="senhanova" role="status"><span>Senha de <b>${esc(usuario)}</b>:</span><code>${esc(senha)}</code>
+    <button type="button" class="btn sm" data-copia="${esc(senha)}">Copiar</button>
+    <span class="nota" style="flex-basis:100%">Copie e envie para a pessoa agora: ela não aparece de novo. A pessoa pode trocar depois em Acessos.</span></div>`;
+}
+async function abrirAcessos(aviso) {
+  const u = S.usuario; if (!u) return;
+  let h = '';
+  if (u.via === 'senha') h += `<div class="bloco"><h3>Minha senha</h3>
+    <form class="aceform" id="fMinha">
+      <label class="w">Senha atual<input type="password" name="atual" autocomplete="current-password" required></label>
+      <label>Nova senha<input type="password" name="nova" autocomplete="new-password" minlength="8" required></label>
+      <label>Repita a nova senha<input type="password" name="conf" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn pri" type="submit">Trocar minha senha</button>
+    </form></div>`;
+  if (u.admin) {
+    h += `<div class="bloco"><h3>Novo acesso <small>com usuário e senha</small></h3>
+      <form class="aceform" id="fNovo">
+        <label>Usuário<input name="usuario" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ex.: maria.silva" required></label>
+        <label>Nome<input name="nome" autocomplete="off" placeholder="Maria Silva"></label>
+        <label>Papel<select name="papel"><option value="usuario">Usuário (vê e atende os leads)</option><option value="admin">Administrador (também gerencia acessos)</option></select></label>
+        <label>Senha<input name="senha" type="text" autocomplete="off" placeholder="em branco: o CRM cria uma"></label>
+        <button class="btn pri" type="submit">Criar acesso</button>
+      </form></div>
+      <div id="aceAviso">${aviso || ''}</div>
+      <div class="bloco"><h3>Quem entra com senha</h3><div id="aceLista"><p class="nota">Carregando…</p></div>
+      <p class="nota">Quem entra com a conta Google não aparece aqui: hoje qualquer conta Google entra. Os administradores com conta Google ficam na variável ADMINS da Vercel.</p></div>`;
+  }
+  $('ace').innerHTML = h;
+  $('pAce').classList.add('on');
+  $('pAce').querySelector('.x').focus();
+  if (u.admin) listarAcessos();
+}
+function listarAcessos() {
+  chamar('usuarios').then(j => {
+    const us = j.usuarios || [];
+    $('aceLista').innerHTML = !us.length ? '<p class="nota">Ninguém com senha ainda. Crie o primeiro acesso acima.</p>' :
+      `<table class="cfg stack"><thead><tr><th>Usuário</th><th>Nome</th><th>Papel</th><th>Ações</th></tr></thead><tbody>${us.map(x => {
+        const eu = S.usuario.via === 'senha' && S.usuario.email === x.usuario;
+        return `<tr><td><b>${esc(x.usuario)}</b>${eu ? ' <span class="nota">(você)</span>' : ''}</td><td>${esc(x.nome)}</td><td>${papelTag(x.papel)}</td>
+        <td><div class="acoes"><button type="button" class="btn sm" data-a="redefinir" data-u="${esc(x.usuario)}">Nova senha</button>${eu ? '' :
+          `<button type="button" class="btn sm" data-a="papel" data-p="${x.papel === 'admin' ? 'usuario' : 'admin'}" data-u="${esc(x.usuario)}">${x.papel === 'admin' ? 'Tirar de administrador' : 'Tornar administrador'}</button>
+           <button type="button" class="btn sm ghost" data-a="remover" data-u="${esc(x.usuario)}">Remover</button>`}</div></td></tr>`;
+      }).join('')}</tbody></table>`;
+  }).catch(e => { $('aceLista').innerHTML = `<p class="no">${esc(e.message)}</p>`; });
+}
+$('ace').addEventListener('submit', e => {
+  e.preventDefault();
+  const fm = e.target, d = Object.fromEntries(new FormData(fm)), bt = fm.querySelector('button[type=submit]');
+  if (fm.id === 'fMinha') {
+    if (d.nova !== d.conf) return toast('As duas senhas novas não são iguais.');
+    bt.disabled = true;
+    chamar('usuarios', {acao: 'minha-senha', atual: d.atual, nova: d.nova})
+      .then(() => { fm.reset(); toast('Senha trocada.'); })
+      .catch(er => toast(er.message)).finally(() => { bt.disabled = false; });
+  }
+  if (fm.id === 'fNovo') {
+    bt.disabled = true;
+    chamar('usuarios', {acao: 'criar', usuario: d.usuario, nome: d.nome, papel: d.papel, senha: d.senha})
+      .then(j => { fm.reset(); $('aceAviso').innerHTML = j.senha ? senhaMostrada(j.usuario.usuario, j.senha) : ''; toast('Acesso criado para ' + j.usuario.usuario + '.'); listarAcessos(); })
+      .catch(er => toast(er.message)).finally(() => { bt.disabled = false; });
+  }
+});
+$('ace').addEventListener('click', e => {
+  const cp = e.target.closest('[data-copia]');
+  if (cp) { navigator.clipboard?.writeText(cp.dataset.copia).then(() => toast('Senha copiada.'), () => toast('Selecione a senha e copie.')); return; }
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, us = b.dataset.u;
+  if (a === 'remover' && b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Confirmar remoção'; b.classList.remove('ghost'); return; }
+  b.disabled = true;
+  chamar('usuarios', {acao: a, usuario: us, papel: b.dataset.p})
+    .then(j => {
+      if (a === 'redefinir') { $('aceAviso').innerHTML = senhaMostrada(us, j.senha); $('aceAviso').scrollIntoView({block: 'nearest'}); toast('Nova senha criada. A sessão antiga de ' + us + ' foi encerrada.'); }
+      if (a === 'remover') toast('Acesso de ' + us + ' removido.');
+      if (a === 'papel') toast(us + (b.dataset.p === 'admin' ? ' agora administra os acessos.' : ' não administra mais os acessos.'));
+      listarAcessos();
+    })
+    .catch(er => { b.disabled = false; toast(er.message); });
+});
+
 /* ---------- dados ---------- */
 let tToast;
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tToast); tToast = setTimeout(() => t.classList.remove('on'), 4500); }
@@ -720,7 +826,10 @@ let gsi = null;
 function mostrarLogin(msg) {
   $('pLogin').hidden = false;
   $('lgErro').textContent = msg || '';
-  if (!GCID) { $('lgErro').textContent = 'Login não configurado: falta GOOGLE_CLIENT_ID na Vercel.'; return; }
+  $('lgForm').hidden = !SENHA;
+  $('lgOu').hidden = !(SENHA && GCID);
+  $('lgTxt').textContent = SENHA && GCID ? 'Entre com a sua conta Google ou com usuário e senha.' : SENHA ? 'Entre com o usuário e a senha que você recebeu.' : 'Use a conta Google liberada para este CRM.';
+  if (!GCID) { if (!SENHA) $('lgErro').textContent = 'Login não configurado: falta GOOGLE_CLIENT_ID na Vercel.'; return; }
   const montar = () => {
     google.accounts.id.initialize({client_id: GCID, callback: entrar, ux_mode: 'popup'});
     google.accounts.id.renderButton($('gbtn'), {theme: 'outline', size: 'large', text: 'signin_with', locale: 'pt-BR', shape: 'pill'});
@@ -741,8 +850,18 @@ function entrar(resp) {
     .then(j => { $('pLogin').hidden = true; mostrarUsuario(j.usuario); carregar(); })
     .catch(e => { $('lgErro').textContent = e.message; });
 }
+$('lgForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const b = $('lgEntrar');
+  b.disabled = true; $('lgErro').textContent = 'Entrando…';
+  chamar('login', {usuario: $('lgUser').value, senha: $('lgPass').value})
+    .then(j => { $('lgPass').value = ''; $('pLogin').hidden = true; mostrarUsuario(j.usuario); carregar(); })
+    .catch(e => { $('lgErro').textContent = e.message; $('lgPass').select(); })
+    .finally(() => { b.disabled = false; });
+});
 function mostrarUsuario(u) {
   S.usuario = u || null;
+  $('bAce').hidden = !(u && (u.admin || u.via === 'senha'));
   $('eu').hidden = $('bSair').hidden = !u;
   $('euNome').textContent = u ? (u.nome || u.email) : '';
   $('euAv').textContent = u ? iniciais(u.nome || u.email) : '';
@@ -759,7 +878,7 @@ async function iniciar() {
     $('dPerfil').onchange = () => { S.etapa = ''; demo(); };
     return demo();
   }
-  LIVE = true; GCID = j.googleClientId || '';
+  LIVE = true; GCID = j.googleClientId || ''; SENHA = !!j.senha;
   S.cliente = j.cliente; $('cli').textContent = j.cliente || 'CRM';
   marca(j.logo, j.cor, j.cliente);
   document.title = (j.cliente ? j.cliente + ' · ' : '') + 'CRM de leads';
@@ -815,6 +934,7 @@ $('nLeads').onclick = () => { fechar(); window.scrollTo({top: 0, behavior: 'smoo
 $('bNovo').onclick = () => abrir(null);
 $('bAtu').onclick = () => { carregar(); toast('Atualizando a lista…'); };
 $('bCfg').onclick = abrirCfg;
+$('bAce').onclick = () => abrirAcessos();
 $('bSalvar').onclick = () => gravar(S.edit, coletar(), () => { if (S.edit) abrir(S.edit.row, true); else fechar(); });
 $('form').addEventListener('click', e => {
   const q = e.target.closest('[data-q]'); if (q) return rapido(q.dataset.q);

@@ -22,6 +22,8 @@ navegador ──> /api/carregar | /api/salvar | /api/criar-colunas ──(conta 
 | `SHEET_ID` | `1kj2MOApmbqXL4nqGgbqOWgi2ChhZGnZMsMVEtbCH6vE` |
 | `ABA` | Andamento dos Leads |
 | `ALLOWED_EMAILS` | `*` (qualquer conta Google), um domínio com `@` ou e-mails separados por vírgula |
+| `ACESSOS_SHEET_ID` | (opcional) planilha separada e fechada, aba `Usuarios`, para o login com usuário e senha |
+| `ADMINS` | contas Google que gerenciam os acessos com senha na tela Acessos |
 | `META_IMPORTAR` | false (a planilha já recebe os leads por outra integração) |
 | `GOOGLE_CLIENT_ID` | ID do cliente OAuth do projeto Google Cloud deste CRM |
 | `GOOGLE_SERVICE_ACCOUNT` | conteúdo do JSON da conta de serviço deste CRM (secreto) |
@@ -30,6 +32,7 @@ A conta de serviço precisa estar compartilhada como **Editor** na planilha. Opc
 
 ## Segurança
 - Só entra quem passa por `ALLOWED_EMAILS` (conferido no login e a cada chamada).
+- Login com usuário e senha: a senha fica só em hash (scrypt) na planilha de acessos; trocar a senha ou remover o usuário encerra as sessões abertas; 5 erros seguidos bloqueiam o usuário por 15 minutos.
 - A sessão é um cookie `HttpOnly` assinado; envios só em JSON.
 - A chave da conta de serviço fica só na Vercel, nunca no navegador nem no Git.
 
